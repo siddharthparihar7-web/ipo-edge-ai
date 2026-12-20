@@ -1,66 +1,39 @@
-# IPO EDGE AI v1.0
+# IPO EDGE AI v2.0
 
-GMP-free Mainboard IPO listing-gain research dashboard.
+Automatic, GMP-free Mainboard IPO discovery dashboard built with Streamlit.
 
-## What is included
-- Streamlit web dashboard
-- Manual IPO entry
-- CSV import/export
-- Transparent 100-point rule-based score
-- Bear/Base/Bull scenario calculator
-- Historical listing-return backtesting summary
-- No GMP, Kostak or Subject-to-Sauda data
+## Features
+- Automatically fetches Mainboard equity IPO records from IPO Alerts API.
+- Displays open, upcoming and announced IPOs.
+- Shows available issue dates, price band, lot size, minimum amount, issue size, overall subscription, company overview, reported strengths/risks and source links.
+- No manual IPO entry or CSV upload workflow.
+- Does not request or display GMP, Kostak or Subject-to-Sauda.
+- Does not fabricate category-wise subscription, valuation scores, financial scores or listing price predictions when the feed does not supply supporting data.
+
+## API setup
+The app uses the independent third-party IPO Alerts API: https://ipoalerts.in/
+
+To configure an API key, add it to Streamlit Community Cloud app secrets:
+
+```toml
+IPOALERTS_API_KEY = "paste_your_key_here"
+```
+
+Never commit an API key to GitHub or paste it into source code. The app reads the key from Streamlit secrets or the `IPOALERTS_API_KEY` environment variable. The request intentionally omits the provider's GMP inclusion parameter. Provider plan limits and API availability may apply. Without a key, the provider may return only a limited preview; the dashboard labels this as partial.
 
 ## Run locally
 1. Install Python 3.10+.
-2. Open a terminal in this folder.
-3. Install dependencies:
-   `pip install -r requirements.txt`
-4. Run:
-   `streamlit run app.py`
+2. Run `pip install -r requirements.txt`.
+3. Optional: set `IPOALERTS_API_KEY` as an environment variable.
+4. Run `streamlit run app.py`.
 
-## Deploy free with Streamlit Community Cloud
-1. Create/sign in to GitHub.
-2. Create a new repository, e.g. `ipo-edge-ai`.
-3. Upload all files from this folder to the repository root.
-4. Visit https://share.streamlit.io and sign in.
-5. Select **Create app**, choose your repository, branch `main`, and file `app.py`.
-6. Click Deploy.
+## Deploy
+Deploy this repository on Streamlit Community Cloud with `app.py` as the entry point.
 
-Official instructions:
-https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy
-
-## Data workflow (semi-automatic)
-This v1 deliberately uses manual entry + CSV import. For each field, record the source URL and as-of date in `source_notes` and `updated_on`.
-Preferred source order:
-1. NSE/BSE exchange disclosures and issue pages
-2. SEBI filings / RHP / DRHP
-3. Registrar / issuer disclosures
-4. Reputable financial portals as cross-checks
-
-Do not bypass logins, CAPTCHAs, rate limits or site restrictions. Add automatic connectors only where the source provides an allowed public API/feed or otherwise permits access.
-
-## CSV import columns
-Use the CSV template downloaded from the app. Required columns:
-`name, issue_price, lot_size, issue_size_cr, qib, nii, retail, qib_day1, qib_day2, qib_day3, nii_day1, nii_day2, nii_day3, anchor_quality, fresh_pct, valuation, financial, market, sector, source_notes, updated_on`
-
-Accepted categorical values:
-- `anchor_quality`: `Unknown`, `Weak / concentrated`, `Mixed`, `Strong diversified institutions`
-- `valuation`: `Unknown`, `Attractive`, `In-line`, `Expensive`, `Very expensive`
-- `financial`: `Unknown`, `Weak`, `Average`, `Good`, `Strong`
-- `market`: `Unknown`, `Weak`, `Neutral`, `Positive`, `Strong`
-- `historical_comps`: `Unknown`, `Weak`, `Mixed`, `Positive`, `Strong`
-
-## Historical backtesting CSV
-At minimum include:
-`name, issue_price, actual_listing_price`
-Optional:
-`total_score`
-The app calculates positive-listing rate, average/median listing return and score-band average returns.
-
-## Important limitations
-- Scores are heuristic and provisional, not validated predictors.
-- Bear/Base/Bull outputs are illustrative scenario bands, not statistical confidence intervals.
-- Do not call a high score a high probability until the model is calibrated on a sufficiently large, representative historical sample and tested out-of-sample.
-- Streamlit Community Cloud local storage may reset/redeploy. Download CSV backups regularly. For durable multi-user storage, add a supported database in a later version.
-- This is not investment advice.
+## Data limitations
+- IPO Alerts is an independent third-party aggregator, not NSE, BSE or SEBI.
+- Verify issue dates, price band, lot size and other important details against exchange disclosures and the RHP before investing.
+- The provider may have rate limits, delays or incomplete fields. Missing values are shown as unavailable rather than guessed.
+- Overall subscription is shown only when supplied; category-wise QIB/NII/Retail figures are not invented.
+- No listing-gain probability or target price is produced. The old heuristic scoring engine is no longer used by the v2 dashboard.
+- This application is for research and education, not investment advice.
