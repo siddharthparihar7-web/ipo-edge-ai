@@ -80,7 +80,7 @@ else:
 
         subscription = row.get("subscription") or {}
         if isinstance(subscription, dict) and subscription.get("timesSubscribed") is not None:
-            st.metric("Overall subscription", f"{subscription['timesSubscribed']}x")
+            st.metric("Overall subscription", f"{float(subscription['timesSubscribed']):.2f}x")
         else:
             st.write("Overall subscription: अभी उपलब्ध नहीं।")
 
